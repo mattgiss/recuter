@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>recuter — import résumés into your profile</title>
+  <meta name="description" content="Drop in your past résumés. recuter parses the skills, keywords, and certifications and merges them into your master profile." />
+  <link rel="icon" href="assets/favicon.ico" />
+  <link rel="stylesheet" href="app/styles.css" />
+  <!-- config: Supabase URL + anon key (public-safe) -->
+  <script src="config.js"></script>
+  <!-- text extraction: PDF (pdf.js) + DOCX (mammoth) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <h1>recuter<span class="dot">.</span></h1>
+      <p>Import your past résumés — recuter parses the skills and merges them into your master profile.</p>
+    </header>
+
+    <section class="card">
+      <label class="field">Résumé files (PDF, DOCX, TXT, or Markdown — add as many as you like)</label>
+      <div id="drop" class="dropzone">
+        <input id="files" type="file" multiple accept=".pdf,.docx,.txt,.md,.markdown" hidden />
+        <p class="dz-main">Drag &amp; drop résumés here, or <button id="browse" class="muted-link" type="button">browse</button></p>
+        <p class="dz-sub">Nothing is written to your profile until you review and confirm.</p>
+      </div>
+
+      <ul id="fileList" class="file-list"></ul>
+
+      <details class="paste" id="pasteBox">
+        <summary>Or paste résumé text instead</summary>
+        <div>
+          <label class="field" for="pasteText">Paste one résumé's text (adds it to the batch)</label>
+          <textarea id="pasteText" placeholder="Paste résumé text here…"></textarea>
+          <div class="row end"><button id="addPaste" type="button">Add to batch</button></div>
+        </div>
+      </details>
+
+      <div class="row end" style="margin-top:14px;">
+        <button id="clear" type="button">Clear</button>
+        <button id="parse" class="primary" type="button">Parse résumés</button>
+      </div>
+
+      <div id="status" class="status info">Add your résumés, then Parse. recuter extracts skills, ATS keywords, and certifications — and shows you only what's new before saving.</div>
+    </section>
+
+    <section class="card" id="review" hidden>
+      <div class="meta-bar">
+        <span class="title">Review what's new</span>
+        <span class="company" id="reviewSummary"></span>
+      </div>
+      <p class="hint" style="margin:0 0 14px;">Everything below is <strong>new</strong> to your profile (already-known items are hidden). Uncheck anything you don't want, then save.</p>
+
+      <div id="proposed"></div>
+
+      <div class="save-bar">
+        <div class="formats">
+          <button id="checkAll" class="muted-link" type="button">Select all</button>
+          <button id="checkNone" class="muted-link" type="button">Clear all</button>
+        </div>
+        <div class="save-actions">
+          <button id="commit" class="primary" type="button">Add selected to my profile</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Merges into your Supabase master profile — skills, SEO keywords, and certifications.
+      &nbsp;·&nbsp; <a href="index.html">Generate a tailored application</a>
+      &nbsp;·&nbsp; <a href="portfolio/">Portfolio</a>
+    </footer>
+  </div>
+
+  <script src="app/import.js"></script>
+</body>
+</html>

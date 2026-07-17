@@ -53,6 +53,7 @@ supabase db push        # or paste the SQL in the Supabase SQL editor
 
 ```bash
 supabase functions deploy generate --no-verify-jwt
+supabase functions deploy import   --no-verify-jwt
 supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
 ```
 
@@ -89,6 +90,29 @@ with `RECUTER_PORT` and add allowed origins with `RECUTER_ALLOW`.
 
 ---
 
+## Importing résumés
+
+Rather than typing your skills in by hand, drop your past résumés into the
+**Import** page (`import.html`, linked from the app footer) and let recuter
+build your skills database for you:
+
+1. Drag & drop (or browse to) any number of résumés — **PDF, DOCX, TXT, or
+   Markdown**. The text is extracted **in your browser** (pdf.js / mammoth);
+   the files themselves never leave your machine, only the extracted text.
+2. Click **Parse**. The `import` Edge Function reads each résumé with Claude,
+   pulls out skills, ATS/SEO keywords, and certifications, and compares them to
+   your current profile.
+3. You get a **review screen showing only what's new** — grouped by skill
+   category, with everything you already have hidden. Uncheck anything you don't
+   want.
+4. **Add selected to my profile** merges the picks into your `profile.skills`
+   and `profile.seo_keywords`, and inserts any new `certifications` rows. It only
+   ever **adds** — it never edits or removes your curated experience bullets.
+
+Processing is batched, so uploading 20–30 résumés at once is fine. Scanned
+(image-only) PDFs won't have selectable text — save those as a text PDF or paste
+the text instead.
+
 ## Editing your profile
 
 Everything the generator uses is data, not code:
@@ -107,10 +131,12 @@ No redeploy needed — changes take effect on the next generation.
 ## Repo layout
 
 ```
-index.html                      the app
-app/                            front-end (styles.css, app.js)
+index.html                      the app (job link -> resume + cover letter)
+import.html                     import past résumés into your profile
+app/                            front-end (styles.css, app.js, import.js)
 config.js                       Supabase URL + anon key
-supabase/functions/generate/    the backend (one Edge Function)
+supabase/functions/generate/    tailor a resume + cover letter for a job
+supabase/functions/import/      parse résumés -> merge skills into the profile
 supabase/migrations/            database schema + seed
 local-helper/                   optional any-folder file writer
 portfolio/                      personal portfolio page (linked in cover letters)
